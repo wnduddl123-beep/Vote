@@ -1,6 +1,6 @@
 # 테스트 배포·복구 가이드
 
-**현재 테스트 환경**: 프로젝트 `vote-v2-test-5daeb1`, URL https://vote-v2-test-5daeb1.web.app, Firestore 리전 asia-northeast3(서울), 관리자 ID `admin@vote-v2.test`(비밀번호는 저장소에 없음).
+**현재 환경(정식 사용)**: 프로젝트 `vote-v2-test-5daeb1`, URL https://vote-system-v2.web.app (이전 주소 https://vote-v2-test-5daeb1.web.app 도 같은 버전을 배포 — `firebase.json`의 hosting 배열에 두 사이트), Firestore 리전 asia-northeast3(서울), 관리자 ID `admin@vote-v2.test`(비밀번호는 저장소에 없음).
 
 **원칙**: 기존 운영(GitHub Pages `main`, Firebase RTDB `vote-8c235`)과 완전히 분리된 **새 무료(Spark) Firebase 프로젝트**에 배포합니다. 결제 계정을 연결하지 않으므로 비용이 발생하지 않습니다(한도를 넘으면 그날 요청이 거부될 뿐 과금되지 않음).
 
