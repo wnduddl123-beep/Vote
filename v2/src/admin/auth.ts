@@ -25,11 +25,16 @@ export function lockRemainingMs(): number {
 
 export class AuthError extends Error {}
 
+/** 아이디만 입력해도 로그인 (예: juyoung7 → juyoung7@vote-v2.test) */
+export const ID_DOMAIN = 'vote-v2.test';
+export const toLoginEmail = (id: string) => { const v = id.trim().toLowerCase(); return v.includes('@') ? v : `${v}@${ID_DOMAIN}`; };
+export const displayId = (email: string | null | undefined) => (email || '').replace('@' + ID_DOMAIN, '');
+
 export async function login(email: string, password: string): Promise<User> {
   const remain = lockRemainingMs();
   if (remain > 0) throw new AuthError(`로그인 시도가 너무 많습니다. ${Math.ceil(remain / 60000)}분 후 다시 시도하세요.`);
   try {
-    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    const cred = await signInWithEmailAndPassword(auth, toLoginEmail(email), password);
     const ok = await isRegisteredAdmin(cred.user.uid);
     if (!ok) {
       await signOut(auth);

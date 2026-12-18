@@ -3,7 +3,7 @@ import { useEffect, useState, useMemo } from 'preact/hooks';
 import type { User } from 'firebase/auth';
 import '../styles/base.css';
 import '../styles/admin.css';
-import { watchAuth, logout, isRegisteredAdmin, authTimeMs, SESSION_MAX_MS } from './auth';
+import { watchAuth, logout, isRegisteredAdmin, authTimeMs, SESSION_MAX_MS, displayId } from './auth';
 import { Login } from './Login';
 import { getSettings, useProjects, useBallots } from './data';
 import { applyColorScheme, toast } from '../lib/ui';
@@ -115,7 +115,7 @@ function Shell({ user }: { user: User }) {
           <div class="spacer" />
           <button class="btn sm topbar-new" onClick={() => setNewEvent(true)}>＋ 새 행사</button>
           <button class="btn ghost sm" aria-label="라이트/다크 모드 전환" title="라이트/다크 모드" onClick={toggleScheme}>{scheme === 'dark' || document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
-          <span class="muted small user-email">{user.email}</span>
+          <span class="muted small user-email">{displayId(user.email)}</span>
           <button class="btn sm" onClick={() => logout()}>로그아웃</button>
         </header>
         <main id="main" tabIndex={-1}>{page}</main>

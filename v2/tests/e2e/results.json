@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4173",
-  "at": "2026-12-18T13:20:33.994Z",
+  "at": "2026-12-18T13:50:34.391Z",
   "results": [
     {
       "id": "T13",
@@ -12,7 +12,7 @@
       "id": "T16a",
       "name": "행사 생성 (간편: 이름 + 반 2개 × 팀 2개 자동) + 세부 정보 수정",
       "result": "PASS",
-      "evidence": "projectId=hPEg0IuU5ruylQYNNTnz (입력: 행사 이름 1개 + 숫자 2개)"
+      "evidence": "projectId=dvNvh2ZOgSGNcsfGVxTx (입력: 행사 이름 1개 + 숫자 2개)"
     },
     {
       "id": "T17",
@@ -24,13 +24,13 @@
       "id": "T05/FR05",
       "name": "투표 생성 (단일 선택, 본인 팀 제한, 팀에서 후보 불러오기)",
       "result": "PASS",
-      "evidence": "ballotId=Hax9NzrnQf4xqtSEr279, 후보 5명"
+      "evidence": "ballotId=UrVfacdR7sApJAM1CY5A, 후보 5명"
     },
     {
       "id": "T02",
       "name": "복수 투표 생성 (순위 투표 5/3/1)",
       "result": "PASS",
-      "evidence": "ballotId=syUBvPJ0SvQzOhpQofuy"
+      "evidence": "ballotId=SmqTZrk2htVeOPZ3pTy1"
     },
     {
       "id": "FR10a",
@@ -114,7 +114,7 @@
       "id": "T23",
       "name": "개별/공통 QR URL 및 PNG",
       "result": "PASS",
-      "evidence": "개별 /vote.html?b=Hax9NzrnQf4xqtSEr279, 공통 /vote.html?p=hPEg0IuU5ruylQYNNTnz, QR PNG 37572B"
+      "evidence": "개별 /vote.html?b=UrVfacdR7sApJAM1CY5A, 공통 /vote.html?p=dvNvh2ZOgSGNcsfGVxTx, QR PNG 37680B"
     },
     {
       "id": "FR12",
@@ -138,7 +138,7 @@
       "id": "T18",
       "name": "예약 시작·자동 종료 (UI, 실제 대기)",
       "result": "PASS",
-      "evidence": "예약(2026-12-18T13:19~2026-12-18T13:20): 시작 전 차단 → 시작 시각 이후 참여 가능 → 종료 시각 이후 제출 불가(버튼 비활성) 및 관리자 상태 자동 '종료'"
+      "evidence": "예약(2026-12-18T13:49~2026-12-18T13:50): 시작 전 차단 → 시작 시각 이후 참여 가능 → 종료 시각 이후 제출 불가(버튼 비활성) 및 관리자 상태 자동 '종료'"
     },
     {
       "id": "T26-A",

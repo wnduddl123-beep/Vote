@@ -23,8 +23,8 @@ export function Login(props: { title?: string }) {
         <div class="brand-mark" aria-hidden="true">V2</div>
         <h1 id="login-title">{props.title || 'VOTE SYSTEM 관리자'}</h1>
         <p class="muted small">등록된 관리자 계정으로 로그인하세요.</p>
-        <div class="field"><label for="em">이메일</label>
-          <input id="em" class="input" type="email" autoComplete="username" required value={email} onInput={(e) => setEmail((e.target as HTMLInputElement).value)} /></div>
+        <div class="field"><label for="em">아이디</label>
+          <input id="em" class="input" type="text" autoCapitalize="none" autoCorrect="off" spellcheck={false} autoComplete="username" required value={email} onInput={(e) => setEmail((e.target as HTMLInputElement).value)} /></div>
         <div class="field"><label for="pw">비밀번호</label>
           <input id="pw" class="input" type="password" autoComplete="current-password" required value={pw} onInput={(e) => setPw((e.target as HTMLInputElement).value)} /></div>
         {err && <div class="notice danger" role="alert">{err}</div>}
