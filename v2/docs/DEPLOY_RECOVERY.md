@@ -1,6 +1,6 @@
 # 테스트 배포·복구 가이드
 
-**현재 환경(정식 사용)**: 프로젝트 `vote-v2-test-5daeb1`, URL https://vote-system-v2.web.app (이전 주소 https://vote-v2-test-5daeb1.web.app 도 같은 버전을 배포 — `firebase.json`의 hosting 배열에 두 사이트), Firestore 리전 asia-northeast3(서울), 관리자 ID `admin@vote-v2.test`(비밀번호는 저장소에 없음).
+**현재 환경(정식 사용)**: 프로젝트 `vote-v2-test-5daeb1`, URL https://vote-system-v2.web.app (이전 주소 https://vote-v2-test-5daeb1.web.app 도 같은 버전을 배포 — `firebase.json`의 hosting 배열에 두 사이트), Firestore 리전 asia-northeast3(서울), 관리자 아이디 `juyoung7`(내부 계정 `juyoung7@vote-v2.test`, 비밀번호는 저장소에 없음). 로그인 화면에 `@`가 없는 아이디를 넣으면 `@vote-v2.test`가 자동으로 붙습니다.
 
 **원칙**: 기존 운영(GitHub Pages `main`, Firebase RTDB `vote-8c235`)과 완전히 분리된 **새 무료(Spark) Firebase 프로젝트**에 배포합니다. 결제 계정을 연결하지 않으므로 비용이 발생하지 않습니다(한도를 넘으면 그날 요청이 거부될 뿐 과금되지 않음).
 
@@ -25,7 +25,7 @@
    ```
 6. 관리자 계정(비밀번호는 채팅이나 저장소에 남기지 말 것):
    ```bash
-   GCLOUD_PROJECT=vote-v2-test-xxxx ADMIN_EMAIL=<관리자 이메일> ADMIN_PASSWORD=<임시 비밀번호> node scripts/create-admin.mjs
+   GCLOUD_PROJECT=vote-v2-test-xxxx ADMIN_EMAIL=<아이디>@vote-v2.test ADMIN_PASSWORD=<임시 비밀번호> node scripts/create-admin.mjs
    GCLOUD_PROJECT=vote-v2-test-xxxx node scripts/seed-demo.mjs   # 가상 데이터(선택)
    ```
    → 첫 로그인 직후 관리자 화면의 [설정]에서 비밀번호를 바꾸세요.
