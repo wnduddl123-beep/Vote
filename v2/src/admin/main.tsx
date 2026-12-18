@@ -113,7 +113,7 @@ function Shell({ user }: { user: User }) {
             )}
           </div>
           <div class="spacer" />
-          <button class="btn sm" onClick={() => setNewEvent(true)}>＋ 새 행사</button>
+          <button class="btn sm topbar-new" onClick={() => setNewEvent(true)}>＋ 새 행사</button>
           <button class="btn ghost sm" aria-label="라이트/다크 모드 전환" title="라이트/다크 모드" onClick={toggleScheme}>{scheme === 'dark' || document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
           <span class="muted small user-email">{user.email}</span>
           <button class="btn sm" onClick={() => logout()}>로그아웃</button>

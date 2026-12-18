@@ -101,3 +101,23 @@ main { padding: 24px; max-width: 1360px; width: 100%; margin: 0 auto; outline: n
 .tabs.steps a.next { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 8px 8px 0 0; }
 .tabs .muted-tab { margin-left: auto; font-weight: 500; font-size: 13px; }
 .next-hint { display: block; text-decoration: none; margin-bottom: 14px; color: inherit; }
+
+/* 휴대폰 */
+@media (max-width: 600px) {
+  .topbar-new { display: none; }
+  .topbar .search { display: none; }
+  .topbar .spacer { flex: 1; }
+  .page-head h1 { font-size: 22px; }
+  .page-head .btn-row { width: 100%; }
+  .card-head { flex-wrap: wrap; }
+  .modal-foot .spacer { display: none; }
+  .modal-foot { justify-content: stretch; }
+  .modal-foot .btn { flex: 1 1 auto; }
+  .event-grid { grid-template-columns: 1fr; }
+  .live-row .btn-row { width: 100%; }
+  /* 팀 표: 카드처럼 세로 배치 */
+  .team-table thead { display: none; }
+  .team-table tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .team-table td { display: block; padding: 0; border: 0; }
+  .team-table td:nth-child(2) { grid-column: 1 / -1; }
+}

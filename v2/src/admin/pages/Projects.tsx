@@ -250,7 +250,7 @@ function ClassesTeams({ p, classes, teams }: { p: Project; classes: ClassItem[];
             {g.cls ? <ClassHeader p={p} c={g.cls} teams={teams} /> : <h3>{p.useClasses ? '반 미지정 팀' : '팀 목록'}</h3>}
             <button class="btn sm" disabled={busy} onClick={() => run(() => addTeams(p.id, g.cls?.id ?? null, [`${g.teams.length + 1}조`], g.teams.length), '팀을 추가했습니다.')}>＋ 팀 추가</button>
           </div>
-          <div class="table-wrap"><table class="table">
+          <div class="table-wrap"><table class="table team-table">
             <thead><tr><th style="width:170px">팀 이름</th><th>주제</th>{p.useClasses && <th style="width:130px">반 이동</th>}<th style="width:70px" /></tr></thead>
             <tbody>
               {g.teams.length === 0 && <tr><td colSpan={4} class="muted">팀이 없습니다.</td></tr>}

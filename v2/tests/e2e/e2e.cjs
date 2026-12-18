@@ -619,6 +619,7 @@ function assert(c, m) { if (!c) throw new Error(m); }
     const v = await voter(iphone, 'theme');
     await v.pg.goto(voteUrl(b2));
     await v.pg.waitForSelector('.v-top');
+    await v.pg.waitForFunction(() => document.documentElement.dataset.ptheme === 'event', null, { timeout: 15000 }).catch(() => {});
     const th = await v.pg.evaluate(() => [document.documentElement.dataset.ptheme, getComputedStyle(document.documentElement).getPropertyValue('--accent')]);
     await v.ctx.close();
     assert(t === 'dark' && th[0] === 'event', `${t} ${th}`);
