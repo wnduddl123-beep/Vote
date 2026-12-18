@@ -55,7 +55,7 @@ export function SettingsPage({ user }: { user: User }) {
             <dl class="kv">
               <dt>버전</dt><dd>v{APP_VERSION}</dd>
               <dt>Firebase 프로젝트</dt><dd class="mono small">{firebaseConfig.projectId}{USE_EMULATOR ? ' (에뮬레이터)' : ''}</dd>
-              <dt>데이터베이스</dt><dd>Cloud Firestore (테스트 전용, 기존 운영 RTDB와 분리)</dd>
+              <dt>데이터베이스</dt><dd>Cloud Firestore (기존 투표 사이트 DB와 분리)</dd>
             </dl>
             <div class="notice warn small">참여자 중복 방지는 브라우저 식별자 기준입니다. 다른 브라우저·기기 사용이나 브라우저 데이터 삭제 시 중복 참여, 허위 소속 선택은 완전히 차단할 수 없습니다.</div>
           </section>
