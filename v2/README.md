@@ -1,5 +1,7 @@
 # VOTE SYSTEM V2
 
+**테스트 사이트**: https://vote-v2-test-5daeb1.web.app (관리자: `/admin.html`) — 별도의 무료 Firebase 프로젝트 `vote-v2-test-5daeb1`
+
 교육·경진대회·워크숍·행사에서 반복해서 쓸 수 있는 투표 및 시상 시스템입니다. 교육담당자가 코드를 고치지 않고 운영합니다.
 요구사항은 [PRD.md](PRD.md)(PRD v2.1)를 기준으로 했습니다.
 

@@ -1,5 +1,7 @@
 # 테스트 배포·복구 가이드
 
+**현재 테스트 환경**: 프로젝트 `vote-v2-test-5daeb1`, URL https://vote-v2-test-5daeb1.web.app, Firestore 리전 asia-northeast3(서울), 관리자 ID `admin@vote-v2.test`(비밀번호는 저장소에 없음).
+
 **원칙**: 기존 운영(GitHub Pages `main`, Firebase RTDB `vote-8c235`)과 완전히 분리된 **새 무료(Spark) Firebase 프로젝트**에 배포합니다. 결제 계정을 연결하지 않으므로 비용이 발생하지 않습니다(한도를 넘으면 그날 요청이 거부될 뿐 과금되지 않음).
 
 ## A. 처음 배포 (한 번만)
@@ -14,7 +16,7 @@
    gcloud services enable firestore.googleapis.com identitytoolkit.googleapis.com firebasehosting.googleapis.com --project vote-v2-test-xxxx
    gcloud firestore databases create --location=asia-northeast3 --project vote-v2-test-xxxx
    ```
-3. 이메일/비밀번호 로그인 켜기: Firebase 콘솔 → Authentication → 로그인 방법 → 이메일/비밀번호(또는 Identity Toolkit API `projects/<id>/config` PATCH `signIn.email.enabled=true`).
+3. 이메일/비밀번호 로그인 켜기: Firebase 콘솔 → Authentication → **[시작하기]** → 로그인 방법 → 이메일/비밀번호 사용 설정. (처음 초기화는 콘솔에서만 무료로 가능합니다. API `identityPlatform:initializeAuth`는 결제 계정을 요구함)
 4. 웹 앱 등록 후 설정값을 `v2/.env`에 적습니다(`.env.example` 참고, git 제외).
 5. 빌드와 배포:
    ```bash

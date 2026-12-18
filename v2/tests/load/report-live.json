@@ -1,0 +1,30 @@
+{
+  "target": "Firebase project vote-v2-test-5daeb1",
+  "at": "2026-12-18T09:26:55.760Z",
+  "participants": 100,
+  "extraConnections": "관리자 1 + 발표 화면 2 실시간 리스너",
+  "load": {
+    "ok": 100,
+    "p50": 1797,
+    "p95": 2663,
+    "max": 2681
+  },
+  "submit": {
+    "ok": 100,
+    "fail": 0,
+    "p50": 325,
+    "p95": 1109,
+    "max": 1111
+  },
+  "duplicateAttemptsAccepted": 0,
+  "storedCount": 100,
+  "listenerCounts": [
+    100,
+    100,
+    100
+  ],
+  "totalMs": 4836,
+  "errors": {},
+  "ballotId": "BzsApu22AkGwrdLEfd5G",
+  "roundId": "9sYoQlcKO0NiUGKBQK4z"
+}

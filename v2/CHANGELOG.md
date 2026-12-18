@@ -16,5 +16,8 @@
 - 테스트: 단위 13, 보안 규칙 31, E2E 31, 부하(100명) 스크립트
 - 문서: README, ARCHITECTURE, IMPLEMENTATION_PLAN, TEST_REPORT, SECURITY_CHECKLIST, 관리자 매뉴얼, 배포·복구 가이드, 가상 데이터 스크립트
 
+### 배포
+- 테스트 사이트 https://vote-v2-test-5daeb1.web.app (새 무료 Firebase 프로젝트), 실서비스 100명 부하 테스트 통과(제출 p95 1.11초)
+
 ### 변경하지 않음
 - 기존 운영 사이트(루트 `index.html`, `index2.html`), 기존 Firebase RTDB `vote-8c235`, 기존 QR, `main` 브랜치
