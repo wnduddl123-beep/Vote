@@ -1,0 +1,192 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "at": "2026-12-18T04:08:34.832Z",
+  "results": [
+    {
+      "id": "T13",
+      "name": "관리자 로그인 (오류 비밀번호 거부, 정상 로그인)",
+      "result": "PASS",
+      "evidence": "오류 메시지 표시 후 정상 로그인, 대시보드 진입"
+    },
+    {
+      "id": "T16a",
+      "name": "프로젝트 생성",
+      "result": "PASS",
+      "evidence": "projectId=IH5i2KoqvSePArnZgOnS"
+    },
+    {
+      "id": "T17",
+      "name": "반·팀 자동 생성 및 개별 추가/수정",
+      "result": "PASS",
+      "evidence": "반 2개 자동 생성, 반별 팀 2개 자동 생성, 개별 추가 및 이름 수정: 1조, 2조, 3조-수정, 1조, 2조"
+    },
+    {
+      "id": "T05/FR05",
+      "name": "투표 생성 (단일 선택, 본인 팀 제한, 팀에서 후보 불러오기)",
+      "result": "PASS",
+      "evidence": "ballotId=dIrNc957x3SvdZeyiNKe, 후보 5명"
+    },
+    {
+      "id": "T02",
+      "name": "복수 투표 생성 (순위 투표 5/3/1)",
+      "result": "PASS",
+      "evidence": "ballotId=IvSSRBJFCWpMIBQv1Gkv"
+    },
+    {
+      "id": "FR10a",
+      "name": "투표 즉시 시작 (규칙 잠금)",
+      "result": "PASS",
+      "evidence": "두 투표 시작, 시작 후 후보/방식 편집 비활성화 확인"
+    },
+    {
+      "id": "T06",
+      "name": "본인 팀 후보 비활성화 (iPhone 13 에뮬레이션)",
+      "result": "PASS",
+      "evidence": "본인 팀 후보 1개 disabled, \"본인 팀\" 배지 표시"
+    },
+    {
+      "id": "T03/T09/FR14",
+      "name": "단일 선택·최종 확인·연속 클릭 제출·완료 화면",
+      "result": "PASS",
+      "evidence": "연속 3회 클릭 → 단일 완료 화면, 결과 미표시"
+    },
+    {
+      "id": "T08",
+      "name": "동일 브라우저 재접속 시 중복 차단",
+      "result": "PASS",
+      "evidence": "새로고침 후 \"이미 참여\" 화면"
+    },
+    {
+      "id": "T10",
+      "name": "여러 탭 동시 제출 → 1건만 저장",
+      "result": "PASS",
+      "evidence": "탭1=투표가 완료되었습니다, 탭2=이미 참여한 투표입니다"
+    },
+    {
+      "id": "T05",
+      "name": "순위 투표 선택 순서 = 순위 (Pixel 7 에뮬레이션)",
+      "result": "PASS",
+      "evidence": "탭 순서대로 1·2·3위 지정, 해제 시 재배열, 제출 완료"
+    },
+    {
+      "id": "T24",
+      "name": "QR 현황판 (참여 인원·예상 인원·참여율, 순위 비공개)",
+      "result": "PASS",
+      "evidence": "참여 인원 2명 실시간 표시, 예상 10명·참여율 20%, 후보 순위 미표시"
+    },
+    {
+      "id": "T19",
+      "name": "일시중지 중 제출 차단 및 재개",
+      "result": "PASS",
+      "evidence": "일시중지 시 참여 화면 \"일시중지\" 안내, 재개 후 다시 참여 가능"
+    },
+    {
+      "id": "T20",
+      "name": "참여 중 종료 → 제출 거부, 완료 화면 미표시",
+      "result": "PASS",
+      "evidence": "종료 후 제출 → 서버 거부, \"종료\" 안내 (완료 화면 없음)"
+    },
+    {
+      "id": "FR18",
+      "name": "집계 (제출 인원/선택 건수/득표율 분모 표시)",
+      "result": "PASS",
+      "evidence": "제출 4명, 선택 4건, 득표율 분모 명시, 동점 그룹 1개"
+    },
+    {
+      "id": "T21",
+      "name": "동점 처리(추첨) 후 결과 확정",
+      "result": "PASS",
+      "evidence": "동점 그룹 1개 추첨 결정 → 확정 v1"
+    },
+    {
+      "id": "T30",
+      "name": "XLSX·결과 PNG 다운로드",
+      "result": "PASS",
+      "evidence": "XLSX(10파트, 시트 5개) 및 PNG(166383B) 생성"
+    },
+    {
+      "id": "T23",
+      "name": "개별/공통 QR URL 및 PNG",
+      "result": "PASS",
+      "evidence": "개별 /vote.html?b=dIrNc957x3SvdZeyiNKe, 공통 /vote.html?p=IH5i2KoqvSePArnZgOnS, QR PNG 37512B"
+    },
+    {
+      "id": "FR12",
+      "name": "공통 QR — 진행 중 투표 1개면 자동 진입",
+      "result": "PASS",
+      "evidence": "종료되지 않은 유일 투표(인기상)로 자동 진입"
+    },
+    {
+      "id": "T04/T07",
+      "name": "복수 선택 정확히 2개 + 동일 반(A반) 범위 — UI",
+      "result": "PASS",
+      "evidence": "반 선택지 [A반], 1개 선택 시 \"2개를 선택해야 합니다.\", 3번째 선택 시 \"최대 2개까지 선택할 수 있습니다.\", 2개 제출 완료"
+    },
+    {
+      "id": "T11",
+      "name": "네트워크 오류 재시도 및 응답 유실 시 멱등 처리",
+      "result": "PASS",
+      "evidence": "요청 실패 후 재시도 성공(커밋 시도 2회), 응답 유실 후 재시도 시 중복 없이 완료(커밋 시도 1회)"
+    },
+    {
+      "id": "T18",
+      "name": "예약 시작·자동 종료 (UI, 실제 대기)",
+      "result": "PASS",
+      "evidence": "예약(2026-12-18T04:07~2026-12-18T04:08): 시작 전 차단 → 시작 시각 이후 참여 가능 → 종료 시각 이후 제출 불가(버튼 비활성) 및 관리자 상태 자동 '종료'"
+    },
+    {
+      "id": "T26-A",
+      "name": "시상 테마 A 단계별 공개 (키보드)",
+      "result": "PASS",
+      "evidence": "테마 A: 제목→(미공개)→공개→최종/전체 결과, →/PageDown/← 키 동작"
+    },
+    {
+      "id": "T26-B",
+      "name": "시상 테마 B 단계별 공개 (키보드)",
+      "result": "PASS",
+      "evidence": "테마 B: 제목→(미공개)→공개→최종/전체 결과, →/PageDown/← 키 동작"
+    },
+    {
+      "id": "T26-C",
+      "name": "시상 테마 C 단계별 공개 (키보드)",
+      "result": "PASS",
+      "evidence": "테마 C: 동시 공개(카드 2장) → 최종 → 전체 결과"
+    },
+    {
+      "id": "T12/T22",
+      "name": "재투표(새 회차) — 이전 기록 보존, 동일 URL, 재참여 가능",
+      "result": "PASS",
+      "evidence": "1회차(확정, 4명) 보존 + 2회차 진행, 동일 URL로 재참여"
+    },
+    {
+      "id": "T36",
+      "name": "라이트/다크 모드, 참여자 테마·포인트 색상",
+      "result": "PASS",
+      "evidence": "관리자 다크 전환(dark), 참여자 테마=event, accent=#3b5bdb"
+    },
+    {
+      "id": "T14",
+      "name": "비밀번호 변경 (정책 검증 + 재로그인)",
+      "result": "PASS",
+      "evidence": "\"2611\"/약한 비밀번호 거부, 변경 후 새 비밀번호로 재로그인"
+    },
+    {
+      "id": "T15",
+      "name": "로그인 5회 실패 → 잠금",
+      "result": "PASS",
+      "evidence": "로그인 시도가 너무 많아 5분간 잠금됩니다. / 로그인 버튼 비활성화"
+    },
+    {
+      "id": "T16b",
+      "name": "프로젝트 복제(설정만) 및 이력",
+      "result": "PASS",
+      "evidence": "반·팀·투표 복제, 회차 없음(작성 상태), 이력 기록"
+    },
+    {
+      "id": "PAGE-ERRORS",
+      "name": "브라우저 스크립트 오류 없음",
+      "result": "PASS",
+      "evidence": "0건"
+    }
+  ]
+}

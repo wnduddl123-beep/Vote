@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+.env
+.env.local
+test-results/
+dist-emu/
