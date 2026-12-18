@@ -40,38 +40,44 @@ function assert(c, m) { if (!c) throw new Error(m); }
     await shot(admin, '01_login_fail');
     await admin.fill('#pw', PW);
     await admin.click('button:has-text("로그인")');
-    await admin.waitForSelector('text=운영 중인 투표');
+    await admin.waitForSelector('h1:has-text("행사")');
     await shot(admin, '02_dashboard');
-    return '오류 메시지 표시 후 정상 로그인, 대시보드 진입';
+    const menu = await admin.locator('.sidebar nav a').allTextContents();
+    assert(menu.length === 3, '메뉴 3개: ' + menu);
+    return '오류 메시지 표시 후 정상 로그인, 행사 홈 진입 (메뉴: ' + menu.join('/') + ')';
   });
 
   // ── T16 프로젝트 생성
   let projectId = '';
-  await step('T16a', '프로젝트 생성', async () => {
-    await admin.click('main >> text=＋ 새 프로젝트');
-    await admin.fill('.modal >> input >> nth=0', 'E2E 테스트 행사');
-    await admin.locator('.modal label:has-text("행사명") + input').fill('E2E CHALLENGE');
-    await admin.locator('.modal label:has-text("예상 인원") + input').fill('10');
-    await admin.check('.modal >> text=반(班) 구분 사용');
-    await admin.selectOption('.modal select', 'event');
+  await step('T16a', '행사 생성 (간편: 이름 + 반 2개 × 팀 2개 자동) + 세부 정보 수정', async () => {
+    await admin.click('main >> text=＋ 새 행사');
+    await admin.fill('#qe-title', 'E2E 테스트 행사');
+    await admin.click('.modal >> button:has-text("반 안에 팀이 있음")');
+    await admin.locator('.modal label:has-text("반 개수") + input').fill('2');
+    await admin.locator('.modal label:has-text("반마다 팀 개수") + input').fill('2');
     await shot(admin, '03_project_form');
+    await admin.click('.modal >> button:has-text("만들기")');
+    await admin.waitForURL(/#\/projects\/[A-Za-z0-9]+\/classes$/);
+    projectId = admin.url().split('/').slice(-2)[0];
+    await admin.waitForFunction(() => document.querySelectorAll('input[aria-label="팀 이름"]').length >= 4);
+    // 세부 정보 (표시 이름·예상 인원·참여자 테마)
+    await admin.goto(`${BASE}/admin.html#/projects/${projectId}/overview`);
+    await admin.click('main >> button:has-text("수정")');
+    await admin.locator('.modal label:has-text("시상식·현황판 표시 이름") + input').fill('E2E CHALLENGE');
+    await admin.locator('.modal label:has-text("예상 인원") + input').fill('10');
+    await admin.selectOption('.modal select', 'event');
     await admin.click('.modal >> button:has-text("저장")');
-    await admin.waitForURL(/#\/projects\/[A-Za-z0-9]+$/);
-    projectId = admin.url().split('/').pop();
-    return 'projectId=' + projectId;
+    await admin.waitForSelector('.modal', { state: 'detached' });
+    return 'projectId=' + projectId + ' (입력: 행사 이름 1개 + 숫자 2개)';
   });
 
   // ── T17 반·팀 자동/개별 생성 + T01 반별 동일 팀명
-  await step('T17', '반·팀 자동 생성 및 개별 추가/수정', async () => {
+  await step('T17', '반·팀 자동 생성 및 개별 추가/수정 + 팀 주제', async () => {
     await admin.goto(`${BASE}/admin.html#/projects/${projectId}/classes`);
-    await admin.locator('label:has-text("개수") + input').first().fill('2');
-    await admin.click('button:has-text("반 생성")');
-    await admin.waitForSelector('text=개 반을 생성했습니다');
     await admin.waitForSelector('input[aria-label="반 이름"] >> nth=1');
-    await admin.locator('label:has-text("팀 개수") + input').fill('2');
-    await admin.click('button:has-text("팀 생성")');
-    await admin.waitForSelector('text=팀을 생성했습니다');
     await admin.waitForFunction(() => document.querySelectorAll('input[aria-label="팀 이름"]').length >= 4);
+    const topic = admin.locator('input[aria-label="팀 주제"]').first();
+    await topic.fill('업무 자동화 아이디어'); await topic.blur();
     // 개별 추가 + 이름 수정
     await admin.locator('button:has-text("＋ 팀 추가")').first().click();
     await admin.waitForFunction(() => document.querySelectorAll('input[aria-label="팀 이름"]').length >= 5);
@@ -81,7 +87,7 @@ function assert(c, m) { if (!c) throw new Error(m); }
     await shot(admin, '04_classes_teams');
     const names = await admin.locator('input[aria-label="팀 이름"]').evaluateAll((els) => els.map((e) => e.value));
     assert(names.filter((n) => n === '1조').length === 2, '반별 1조가 2개여야 함: ' + names.join(','));
-    return '반 2개 자동 생성, 반별 팀 2개 자동 생성, 개별 추가 및 이름 수정: ' + names.join(', ');
+    return '반 2개·반별 팀 2개 자동 생성, 개별 추가·이름 수정, 주제 입력: ' + names.join(', ');
   });
 
   // 반 이름 확인
@@ -92,6 +98,7 @@ function assert(c, m) { if (!c) throw new Error(m); }
   await step('T05/FR05', '투표 생성 (단일 선택, 본인 팀 제한, 팀에서 후보 불러오기)', async () => {
     await admin.goto(`${BASE}/admin.html#/projects/${projectId}/ballots`);
     await admin.click('button:has-text("＋ 새 투표")');
+    await admin.click('.modal >> button:has-text("세부 설정으로 만들기")');
     await admin.waitForURL(/#\/ballots\/.+\/settings/);
     b1 = admin.url().split('/').slice(-2)[0];
     await admin.locator('label:has-text("투표 제목") + input').fill('우수 콘텐츠상');
@@ -111,6 +118,7 @@ function assert(c, m) { if (!c) throw new Error(m); }
   await step('T02', '복수 투표 생성 (순위 투표 5/3/1)', async () => {
     await admin.goto(`${BASE}/admin.html#/projects/${projectId}/ballots`);
     await admin.click('button:has-text("＋ 새 투표")');
+    await admin.click('.modal >> button:has-text("세부 설정으로 만들기")');
     await admin.waitForURL(/#\/ballots\/.+\/settings/);
     b2 = admin.url().split('/').slice(-2)[0];
     await admin.locator('label:has-text("투표 제목") + input').fill('인기상 순위 투표');
@@ -151,6 +159,26 @@ function assert(c, m) { if (!c) throw new Error(m); }
     pg.on('pageerror', (e) => pageErrors.push(label + ': ' + e.message));
     return { ctx, pg };
   }
+  // ── 간편 투표 만들기 (질문 3개) + 진행 중 화면
+  await step('QUICK', '간편 투표 만들기: 같은 반끼리 · 2개 선택 · 본인 팀 제외 → 반별 투표 자동 생성', async () => {
+    await admin.goto(`${BASE}/admin.html#/projects/${projectId}/ballots`);
+    await admin.click('button:has-text("＋ 새 투표")');
+    await admin.fill('#qb-title', '간편 인기상');
+    await admin.click('.modal >> button:has-text("같은 반끼리")');
+    // 반마다 팀 2~3개, 본인 팀 제외 → 2개 선택은 팀 2개 반에서 불가 → 안내 확인 후 1개 선택
+    const opts = await admin.locator('.modal [aria-label="선택 개수"] button').allTextContents();
+    await shot(admin, '32_quick_ballot');
+    await admin.click('.modal >> button:has-text("만들기"):not(:has-text("세부"))');
+    await admin.waitForSelector('text=투표 2개를 만들었습니다');
+    await admin.waitForSelector(`text=${classNames[0]} 간편 인기상`);
+    await admin.waitForSelector(`text=${classNames[1]} 간편 인기상`);
+    // 진행 중 화면
+    await admin.goto(`${BASE}/admin.html#/live`);
+    await admin.waitForSelector('text=진행 중·예정 (2)');
+    await shot(admin, '33_live');
+    return `선택 개수 옵션 [${opts}] (본인 팀 제외로 후보 수에 맞게 제한), 반별 투표 2개 생성, 진행 중 화면에 진행 투표 2개`;
+  });
+
   async function pickAffiliation(pg, cls, team) {
     await pg.waitForSelector('text=소속을 선택하세요');
     await pg.click(`.v-opt:has-text("${cls}")`);
@@ -168,7 +196,9 @@ function assert(c, m) { if (!c) throw new Error(m); }
     const own = v1.pg.locator('.v-cand.own');
     assert((await own.count()) === 1, '본인 팀 후보 1개 비활성화');
     assert(await own.isDisabled(), '비활성 버튼');
-    return '본인 팀 후보 1개 disabled, "본인 팀" 배지 표시';
+    const desc = await v1.pg.locator('.v-cand-desc').allTextContents();
+    assert(desc.includes('업무 자동화 아이디어'), '팀 주제 표시: ' + desc);
+    return '본인 팀 후보 1개 disabled, "본인 팀" 배지 표시, 팀 주제가 후보 아래 표시';
   });
   await step('T03/T09/FR14', '단일 선택·최종 확인·연속 클릭 제출·완료 화면', async () => {
     const cands = v1.pg.locator('.v-cand:not(.own)');
@@ -376,6 +406,7 @@ function assert(c, m) { if (!c) throw new Error(m); }
   await step('T04/T07', '복수 선택 정확히 2개 + 동일 반(A반) 범위 — UI', async () => {
     await admin.goto(`${BASE}/admin.html#/projects/${projectId}/ballots`);
     await admin.click('button:has-text("＋ 새 투표")');
+    await admin.click('.modal >> button:has-text("세부 설정으로 만들기")');
     await admin.waitForURL(/#\/ballots\/.+\/settings/);
     b3 = admin.url().split('/').slice(-2)[0];
     await admin.locator('label:has-text("투표 제목") + input').fill('A반 아이디어 투표');
@@ -498,6 +529,7 @@ function assert(c, m) { if (!c) throw new Error(m); }
       await admin.goto(`${BASE}/admin.html#/ballots/${b1}/ceremony`);
       const label = { A: 'A 블랙골드', B: 'B 퍼플블루', C: 'C 화이트 기업형' }[theme];
       await admin.click(`button:has-text("${label}")`);
+      if (!(await admin.locator('#cer-adv').evaluate((d) => d.open))) await admin.click('#cer-adv > summary');
       await admin.click(theme === 'C' ? 'button:has-text("카드형")' : 'button:has-text("시상대형")');
       await admin.click(theme === 'B' ? 'button:has-text("순차 공개")' : theme === 'C' ? 'button:has-text("동시 공개")' : 'button:has-text("상 이름 먼저")');
       const save = admin.locator('.save-bar >> button:has-text("저장")');

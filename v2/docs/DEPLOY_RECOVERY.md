@@ -17,10 +17,10 @@
    gcloud firestore databases create --location=asia-northeast3 --project vote-v2-test-xxxx
    ```
 3. 이메일/비밀번호 로그인 켜기: Firebase 콘솔 → Authentication → **[시작하기]** → 로그인 방법 → 이메일/비밀번호 사용 설정. (처음 초기화는 콘솔에서만 무료로 가능합니다. API `identityPlatform:initializeAuth`는 결제 계정을 요구함)
-4. 웹 앱 등록 후 설정값을 `v2/.env`에 적습니다(`.env.example` 참고, git 제외).
+4. 웹 앱 등록 후 설정값을 `v2/.env.live`에 적습니다(`.env.example` 참고, git 제외). 로컬 에뮬레이터 빌드와 섞이지 않도록 `--mode live`로만 읽습니다.
 5. 빌드와 배포:
    ```bash
-   cd v2 && npm ci && npm run build
+   cd v2 && npm ci && npm run build:live
    npx firebase deploy --only firestore:rules,firestore:indexes,hosting --project vote-v2-test-xxxx
    ```
 6. 관리자 계정(비밀번호는 채팅이나 저장소에 남기지 말 것):
@@ -33,7 +33,7 @@
 
 ## B. 업데이트 재배포
 ```bash
-cd v2 && git pull && npm ci && npm run build
+cd v2 && git pull && npm ci && npm run build:live
 npx firebase deploy --only hosting --project <id>          # 화면만
 npx firebase deploy --only firestore:rules --project <id>  # 규칙 변경 시
 ```

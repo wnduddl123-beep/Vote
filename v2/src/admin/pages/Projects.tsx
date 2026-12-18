@@ -10,6 +10,7 @@ import { navigate, useRoute, appUrl } from '../router';
 import { requireReauth } from '../auth';
 import { ballotStatus, StatusBadge } from './Dashboard';
 import { qrDataUrl, qrPngBlob } from '../../lib/export';
+import { QuickBallotForm } from './Quick';
 
 export function ProjectsPage({ projects, ballots, loading }: { projects: Project[]; ballots: Ballot[]; loading: boolean }) {
   const route = useRoute();
@@ -71,7 +72,7 @@ export function ProjectForm({ initial, onClose, onSaved }: { initial: Partial<Pr
     setP({ ...p, [k]: v });
   };
   const save = async () => {
-    if (!p.title?.trim()) { toast('프로젝트명을 입력하세요.', 'error'); return; }
+    if (!p.title?.trim()) { toast('행사 이름을 입력하세요.', 'error'); return; }
     setBusy(true);
     try {
       const id = await saveProject({ ...p, title: p.title.trim(), accentColor: safeColor(p.accentColor) });
@@ -80,14 +81,14 @@ export function ProjectForm({ initial, onClose, onSaved }: { initial: Partial<Pr
     finally { setBusy(false); }
   };
   return (
-    <Modal title={initial.id ? '프로젝트 수정' : '새 프로젝트'} wide onClose={onClose}
+    <Modal title={initial.id ? '행사 정보 수정' : '새 행사'} wide onClose={onClose}
       footer={<><button class="btn" onClick={onClose}>취소</button><button class="btn primary" disabled={busy} onClick={save}>저장</button></>}>
       <div class="stack">
-        <Field label="프로젝트명 *"><input class="input" value={p.title} maxLength={120} onInput={set('title')} placeholder="예: 2026 신입사원 입문교육 경진대회" /></Field>
+        <Field label="행사 이름 *"><input class="input" value={p.title} maxLength={120} onInput={set('title')} placeholder="예: 2026 신입사원 입문교육 경진대회" /></Field>
         <div class="grid c3">
           <Field label="연도"><input class="input" type="number" value={p.year ?? ''} onInput={set('year')} /></Field>
           <Field label="과정명"><input class="input" value={p.courseName} onInput={set('courseName')} /></Field>
-          <Field label="행사명"><input class="input" value={p.eventName} onInput={set('eventName')} /></Field>
+          <Field label="시상식·현황판 표시 이름"><input class="input" value={p.eventName} onInput={set('eventName')} /></Field>
           <Field label="기수"><input class="input" value={p.cohort} onInput={set('cohort')} placeholder="예: 12기" /></Field>
           <Field label="차수"><input class="input" value={p.session} onInput={set('session')} placeholder="예: 2차" /></Field>
           <Field label="일자"><input class="input" type="date" value={p.date} onInput={set('date')} /></Field>
@@ -109,17 +110,17 @@ export function ProjectForm({ initial, onClose, onSaved }: { initial: Partial<Pr
   );
 }
 
-export function ProjectDetail({ id, tab = 'overview', projects, ballots }: { id: string; tab?: string; projects: Project[]; ballots: Ballot[] }) {
+export function ProjectDetail({ id, tab = 'ballots', projects, ballots }: { id: string; tab?: string; projects: Project[]; ballots: Ballot[] }) {
   const p = projects.find((x) => x.id === id);
   const classes = useClasses(id);
   const teams = useTeams(id);
   const [edit, setEdit] = useState(false);
-  if (!p) return <div class="empty">{projects.length ? '프로젝트를 찾을 수 없습니다.' : <span class="spinner" />}</div>;
+  if (!p) return <div class="empty">{projects.length ? '행사를 찾을 수 없습니다.' : <span class="spinner" />}</div>;
   const pb = ballots.filter((b) => b.projectId === id).sort((a, b) => (a.order || 0) - (b.order || 0));
-  const tabs = [['overview', '개요'], ['classes', p.useClasses ? '반·팀' : '팀'], ['ballots', `투표 (${pb.length})`], ['qr', '공통 QR'], ['history', '이력']];
+  const tabs = [['ballots', `투표 (${pb.length})`], ['classes', p.useClasses ? '반·팀·주제' : '팀·주제'], ['qr', '공통 QR'], ['overview', '행사 정보'], ['history', '이력']];
 
   const dup = async () => {
-    if (!(await confirmDialog({ title: '프로젝트 복제', message: '설정(반·팀·투표 구성)만 복제합니다. 회차·제출·결과는 복제되지 않습니다.' }))) return;
+    if (!(await confirmDialog({ title: '행사 복제', message: '설정(반·팀·투표 구성)만 복제합니다. 회차·제출·결과는 복제되지 않습니다.' }))) return;
     try { const nid = await duplicateProject(p); toast('복제되었습니다.', 'success'); navigate(`/projects/${nid}`); }
     catch (e: any) { toast('복제 실패: ' + (e?.code || e?.message), 'error'); }
   };
@@ -130,17 +131,17 @@ export function ProjectDetail({ id, tab = 'overview', projects, ballots }: { id:
     toast(to === 'archived' ? '보관되었습니다.' : '보관 해제되었습니다.', 'success');
   };
   const del = async () => {
-    const ok = await confirmDialog({ title: '프로젝트 삭제', danger: true, ok: '영구 삭제', typeToConfirm: p.title,
-      message: <div class="stack"><div class="notice danger">프로젝트와 소속 반·팀·투표 {pb.length}개·모든 회차·제출 기록·확정 결과가 <b>영구 삭제</b>됩니다. 복구할 수 없습니다. 필요한 경우 먼저 XLSX로 백업하세요.</div></div> });
+    const ok = await confirmDialog({ title: '행사 삭제', danger: true, ok: '영구 삭제', typeToConfirm: p.title,
+      message: <div class="stack"><div class="notice danger">행사와 소속 반·팀·투표 {pb.length}개·모든 회차·제출 기록·확정 결과가 <b>영구 삭제</b>됩니다. 복구할 수 없습니다. 필요한 경우 먼저 XLSX로 백업하세요.</div></div> });
     if (!ok) return;
-    if (!(await requireReauth('프로젝트 삭제'))) return;
-    try { await deleteProjectDeep(p); toast('삭제되었습니다.', 'success'); navigate('/projects'); }
+    if (!(await requireReauth('행사 삭제'))) return;
+    try { await deleteProjectDeep(p); toast('삭제되었습니다.', 'success'); navigate('/'); }
     catch (e: any) { toast('삭제 실패: ' + (e?.code || e?.message), 'error'); }
   };
 
   return (
     <div>
-      <div class="crumbs"><a href="#/projects">프로젝트</a> › {p.title}</div>
+      <div class="crumbs"><a href="#/">행사</a> › {p.title}</div>
       <div class="page-head"><div><h1><span class="swatch" style={{ background: p.accentColor, width: '18px', height: '18px' }} /> {p.title}</h1>
         <div class="sub">{[p.year, p.courseName, p.eventName, p.cohort, p.session, p.date].filter(Boolean).join(' · ')}</div></div>
         <div class="spacer" />
@@ -154,7 +155,7 @@ export function ProjectDetail({ id, tab = 'overview', projects, ballots }: { id:
       <nav class="tabs">{tabs.map(([k, l]) => <a href={`#/projects/${id}/${k}`} class={tab === k ? 'active' : ''}>{l}</a>)}</nav>
       {tab === 'overview' && <Overview p={p} classes={classes.data} teams={teams.data} ballots={pb} />}
       {tab === 'classes' && <ClassesTeams p={p} classes={classes.data} teams={teams.data} />}
-      {tab === 'ballots' && <ProjectBallots p={p} ballots={pb} />}
+      {tab === 'ballots' && <ProjectBallots p={p} ballots={pb} classes={classes.data} teams={teams.data} />}
       {tab === 'qr' && <ProjectQr p={p} ballots={pb} />}
       {tab === 'history' && <History projectId={p.id} />}
       {edit && <ProjectForm initial={p} onClose={() => setEdit(false)} onSaved={() => setEdit(false)} />}
@@ -192,7 +193,7 @@ function ClassesTeams({ p, classes, teams }: { p: Project; classes: ClassItem[];
   const [autoC, setAutoC] = useState({ count: 3, pattern: '{A}반', expected: '' as string });
   const [autoT, setAutoT] = useState({ count: 5, pattern: '{n}조', classId: '__all' });
   const [busy, setBusy] = useState(false);
-  const run = async (f: () => Promise<void>, msg: string) => {
+  const run = async (f: () => Promise<unknown>, msg: string) => {
     if (busy) return; setBusy(true);
     try { await f(); toast(msg, 'success'); } catch (e: any) { toast('실패: ' + (e?.code || e?.message), 'error'); } finally { setBusy(false); }
   };
@@ -212,8 +213,11 @@ function ClassesTeams({ p, classes, teams }: { p: Project; classes: ClassItem[];
 
   return (
     <div class="stack">
-      {!p.useClasses && <div class="notice info">이 프로젝트는 반을 사용하지 않습니다. 반이 필요하면 프로젝트 수정에서 "반 구분 사용"을 켜세요.</div>}
-      <div class="grid c2">
+      {!p.useClasses && <div class="notice info small">이 행사는 반을 사용하지 않습니다. 반이 필요하면 [행사 정보] 탭에서 수정을 눌러 "반 구분 사용"을 켜세요.</div>}
+      <div class="notice info small">팀 이름과 <b>주제</b>를 적으면 투표 화면에서 후보 아래에 주제가 함께 보입니다. 입력 칸을 벗어나면 자동 저장됩니다.</div>
+      <details class="gen-box" open={teams.length === 0}>
+        <summary>{teams.length === 0 ? '반·팀 자동으로 만들기' : '＋ 반·팀 더 만들기 (자동 생성)'}</summary>
+      <div class="grid c2" style="margin-top:12px">
         {p.useClasses && (
           <section class="card card-pad stack">
             <h3>반 자동 생성</h3>
@@ -239,6 +243,7 @@ function ClassesTeams({ p, classes, teams }: { p: Project; classes: ClassItem[];
           <div class="btn-row"><button class="btn primary" disabled={busy} onClick={genTeams}>팀 생성</button></div>
         </section>
       </div>
+      </details>
       {groups.map((g) => (
         <section class="card">
           <div class="card-head">
@@ -246,9 +251,9 @@ function ClassesTeams({ p, classes, teams }: { p: Project; classes: ClassItem[];
             <button class="btn sm" disabled={busy} onClick={() => run(() => addTeams(p.id, g.cls?.id ?? null, [`${g.teams.length + 1}조`], g.teams.length), '팀을 추가했습니다.')}>＋ 팀 추가</button>
           </div>
           <div class="table-wrap"><table class="table">
-            <thead><tr><th style="width:60px">순서</th><th>팀 이름</th><th>설명</th>{p.useClasses && <th>반</th>}<th class="mono small">ID</th><th /></tr></thead>
+            <thead><tr><th style="width:170px">팀 이름</th><th>주제</th>{p.useClasses && <th style="width:130px">반 이동</th>}<th style="width:70px" /></tr></thead>
             <tbody>
-              {g.teams.length === 0 && <tr><td colSpan={6} class="muted">팀이 없습니다.</td></tr>}
+              {g.teams.length === 0 && <tr><td colSpan={4} class="muted">팀이 없습니다.</td></tr>}
               {[...g.teams].sort((a, b) => a.order - b.order).map((t) => <TeamRow p={p} t={t} classes={cs} />)}
             </tbody>
           </table></div>
@@ -293,12 +298,10 @@ function TeamRow({ p, t, classes }: { p: Project; t: Team; classes: ClassItem[] 
   };
   return (
     <tr>
-      <td><input class="input" type="number" style="width:60px" aria-label="순서" value={v.order} onInput={(e) => setV({ ...v, order: Number((e.target as HTMLInputElement).value) || 0 })} onBlur={() => save(v)} /></td>
       <td><input class="input" aria-label="팀 이름" value={v.name} maxLength={60} onInput={(e) => setV({ ...v, name: (e.target as HTMLInputElement).value })} onBlur={() => save(v)} /></td>
-      <td><input class="input" aria-label="팀 설명" value={v.description} onInput={(e) => setV({ ...v, description: (e.target as HTMLInputElement).value })} onBlur={() => save(v)} /></td>
+      <td><input class="input" aria-label="팀 주제" placeholder="예: 업무 자동화 아이디어" maxLength={200} value={v.description} onInput={(e) => setV({ ...v, description: (e.target as HTMLInputElement).value })} onBlur={() => save(v)} /></td>
       {p.useClasses && <td><select class="select" aria-label="소속 반" value={v.classId || ''} onChange={(e) => { const n = { ...v, classId: (e.target as HTMLSelectElement).value || null }; setV(n); save(n); }}>
         <option value="">-</option>{classes.map((c) => <option value={c.id}>{c.name}</option>)}</select></td>}
-      <td class="mono small muted">{t.id.slice(0, 6)}</td>
       <td><button class="btn ghost sm" aria-label={`${t.name} 삭제`} onClick={async () => {
         if (await confirmDialog({ title: '팀 삭제', message: `"${t.name}" 팀을 삭제합니다.`, danger: true })) deleteTeam(p.id, t).catch(() => toast('삭제 실패', 'error'));
       }}>삭제</button></td>
@@ -306,21 +309,17 @@ function TeamRow({ p, t, classes }: { p: Project; t: Team; classes: ClassItem[] 
   );
 }
 
-function ProjectBallots({ p, ballots }: { p: Project; ballots: Ballot[] }) {
-  const create = async () => {
-    const title = `새 투표 ${ballots.length + 1}`;
-    try {
-      const id = await saveBallot({ ...emptyBallot(p.id, ballots.length), title, projectId: p.id, ceremony: { ...emptyBallot(p.id).ceremony, eventName: p.eventName || p.title, accentColor: '#d4af37' } });
-      navigate(`/ballots/${id}/settings`);
-    } catch (e: any) { toast('생성 실패: ' + (e?.code || ''), 'error'); }
-  };
+function ProjectBallots({ p, ballots, classes, teams }: { p: Project; ballots: Ballot[]; classes: ClassItem[]; teams: Team[] }) {
+  const [creating, setCreating] = useState(false);
+  const create = () => setCreating(true);
   return (
     <section class="card">
       <div class="card-head"><h3>투표 목록</h3><span class="muted small">여러 투표를 동시에 또는 순차로 운영할 수 있습니다</span><div class="spacer" /><button class="btn primary sm" onClick={create}>＋ 새 투표</button></div>
+      {creating && <QuickBallotForm p={p} classes={classes} teams={teams} order={ballots.length} onClose={() => setCreating(false)} />}
       <div class="table-wrap"><table class="table">
         <thead><tr><th>상태</th><th>투표</th><th>방식</th><th class="num">후보</th><th class="num">회차</th><th /></tr></thead>
         <tbody>
-          {ballots.length === 0 && <tr><td colSpan={6} class="empty">투표가 없습니다.</td></tr>}
+          {ballots.length === 0 && <tr><td colSpan={6} class="empty">투표가 없습니다. [＋ 새 투표]를 누르세요.</td></tr>}
           {ballots.map((b) => (
             <tr>
               <td><StatusBadge s={ballotStatus(b)} /></td>
@@ -328,7 +327,7 @@ function ProjectBallots({ p, ballots }: { p: Project; ballots: Ballot[] }) {
               <td>{{ single: '단일', multi: b.selectionRule === 'exact' ? `복수(정확히 ${b.maxSelections})` : `복수(최대 ${b.maxSelections})`, rank: `순위(${b.rankWeights.join('/')})` }[b.votingMode]}</td>
               <td class="num">{b.candidates.length}</td>
               <td class="num">{b.currentRoundNumber || 0}</td>
-              <td><div class="btn-row"><a class="btn sm" href={`#/ballots/${b.id}/operate`}>운영</a><a class="btn sm" href={`#/ballots/${b.id}/results`}>결과</a></div></td>
+              <td><div class="btn-row"><a class="btn sm" href={`#/ballots/${b.id}/operate`}>진행·QR</a><a class="btn sm" href={`#/ballots/${b.id}/results`}>결과</a></div></td>
             </tr>
           ))}
         </tbody>
@@ -367,7 +366,7 @@ function ProjectQr({ p, ballots }: { p: Project; ballots: Ballot[] }) {
   return (
     <div class="stack">
       <section class="card card-pad stack">
-        <h3>프로젝트 공통 QR</h3>
+        <h3>행사 공통 QR</h3>
         <p class="muted small">진행 중인 투표가 하나면 바로 투표 화면으로, 여러 개면 목록으로 연결됩니다. 현재 진행 중: {ballots.filter((b) => ballotStatus(b) === 'open').length}개</p>
         <QrPanel url={url} caption={p.title} filename={p.title} />
         <div class="btn-row"><a class="btn primary" href={board} target="_blank" rel="noopener">공통 QR 현황판(전체 화면) 열기</a></div>

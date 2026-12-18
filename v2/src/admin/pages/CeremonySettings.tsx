@@ -43,6 +43,16 @@ export function CeremonySettings({ b, p, rounds }: { b: Ballot; p: Project; roun
       </section>
 
       <section class="card card-pad stack">
+        <h3>테마</h3>
+        <Seg value={c.theme} onChange={(v) => up({ theme: v, accentColor: v === 'A' ? '#d4af37' : v === 'B' ? '#8b5cf6' : '#2f5bea' })} label="테마 빠른 선택"
+          options={[{ value: 'A', label: 'A 블랙골드' }, { value: 'B', label: 'B 퍼플블루' }, { value: 'C', label: 'C 화이트 기업형' }]} />
+        <p class="muted small">기본: 상 이름 먼저 공개 → 3위부터 1위 순서 → 시상대 화면, 효과음·콘페티 켜짐. 바꾸려면 아래 세부 설정을 여세요.</p>
+      </section>
+
+      <details class="gen-box" id="cer-adv">
+        <summary>세부 설정 (문구 · 상 이름 · 발표 방식 · 표시 항목)</summary>
+        <div class="stack" style="margin-top:12px">
+      <section class="card card-pad stack">
         <h3>표시 문구</h3>
         <div class="grid c2">
           <Field label="제목"><input class="input" value={c.title} onInput={(e) => up({ title: (e.target as HTMLInputElement).value })} /></Field>
@@ -65,10 +75,8 @@ export function CeremonySettings({ b, p, rounds }: { b: Ballot; p: Project; roun
       </section>
 
       <section class="card card-pad stack">
-        <h3>테마 · 발표 방식</h3>
+        <h3>색상 · 발표 방식</h3>
         <div class="grid c2">
-          <Field label="테마"><Seg value={c.theme} onChange={(v) => up({ theme: v, accentColor: v === 'A' ? '#d4af37' : v === 'B' ? '#8b5cf6' : '#2f5bea' })} label="테마"
-            options={[{ value: 'A', label: 'A 블랙골드' }, { value: 'B', label: 'B 퍼플블루' }, { value: 'C', label: 'C 화이트 기업형' }]} /></Field>
           <Field label="포인트 색상"><div class="row"><input type="color" aria-label="포인트 색상" value={safeColor(c.accentColor, '#d4af37')} onInput={(e) => up({ accentColor: (e.target as HTMLInputElement).value })} style="width:48px;height:40px;border:0;background:none" /><span class="mono small">{c.accentColor}</span></div></Field>
           <Field label="발표 방식"><Seg value={c.revealMode} onChange={(v) => up({ revealMode: v })} label="발표 방식"
             options={[{ value: 'nameFirst', label: '상 이름 먼저 → 수상자' }, { value: 'sequential', label: '순차 공개' }, { value: 'simultaneous', label: '동시 공개' }]} /></Field>
@@ -87,6 +95,8 @@ export function CeremonySettings({ b, p, rounds }: { b: Ballot; p: Project; roun
         </div>
         <p class="muted small">시스템 "동작 줄이기(모션 감소)" 설정이 켜진 기기에서는 애니메이션이 자동으로 최소화됩니다.</p>
       </section>
+        </div>
+      </details>
       <div class="save-bar card"><span class="small muted">{dirty ? '저장하지 않은 변경 사항이 있습니다.' : '저장됨'}</span><div class="spacer" />
         <button class="btn primary" disabled={!dirty} onClick={save}>저장</button></div>
     </div>

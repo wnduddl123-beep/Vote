@@ -155,10 +155,12 @@ export async function deleteProjectDeep(p: Project) {
 
 /* ───────── 반 / 팀 ───────── */
 export async function addClasses(pid: string, names: string[], startOrder: number, expected: number | null) {
+  const refs = names.map(() => doc(collection(db, `projects/${pid}/classes`)));
   const ops = names.map((name, i) => (b: ReturnType<typeof writeBatch>) =>
-    b.set(doc(collection(db, `projects/${pid}/classes`)), { projectId: pid, name, expectedParticipants: expected, order: startOrder + i }));
+    b.set(refs[i], { projectId: pid, name, expectedParticipants: expected, order: startOrder + i }));
   await commitInChunks(ops);
   await audit('class.create', pid, `반 추가: ${names.join(', ')}`, pid);
+  return refs.map((r) => r.id);
 }
 export async function saveClass(pid: string, c: ClassItem) {
   const { id, ...data } = c;
@@ -171,9 +173,9 @@ export async function deleteClass(pid: string, c: ClassItem, teams: Team[]) {
   await commitInChunks(ops);
   await audit('class.delete', c.id, `반 삭제: ${c.name} (소속 팀 ${ops.length - 1}개 포함)`, pid);
 }
-export async function addTeams(pid: string, classId: string | null, names: string[], startOrder: number) {
+export async function addTeams(pid: string, classId: string | null, names: string[], startOrder: number, topics?: string[]) {
   const ops = names.map((name, i) => (b: ReturnType<typeof writeBatch>) =>
-    b.set(doc(collection(db, `projects/${pid}/teams`)), { projectId: pid, classId, name, description: '', order: startOrder + i }));
+    b.set(doc(collection(db, `projects/${pid}/teams`)), { projectId: pid, classId, name, description: topics?.[i] || '', order: startOrder + i }));
   await commitInChunks(ops);
   await audit('team.create', pid, `팀 추가: ${names.join(', ')}`, pid);
 }

@@ -8,3 +8,4 @@ firestore-debug.log*
 .env.local
 test-results/
 dist-emu/
+.env.live

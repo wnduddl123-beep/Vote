@@ -54,7 +54,7 @@ VITE_USE_EMULATOR=1 npm run dev                               # http://localhost
 ```bash
 npm run test:unit                 # 집계·검증 로직 단위 테스트 (13)
 npm run test:rules                # Firestore 보안 규칙 테스트 (31, 에뮬레이터 자동 실행)
-# E2E(Playwright, 31개 시나리오): 에뮬레이터와 `vite preview`(dist-emu)를 띄운 뒤
+# E2E(Playwright, 32개 시나리오): 에뮬레이터와 `vite preview`(dist-emu)를 띄운 뒤
 VITE_USE_EMULATOR=1 npx vite build --outDir dist-emu && npx vite preview --outDir dist-emu --port 4173 --host 127.0.0.1 &
 node tests/e2e/e2e.cjs
 # 부하(참여자 100명 동시 접속·제출 + 관리자/발표 화면 리스너 3개)

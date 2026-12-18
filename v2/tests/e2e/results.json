@@ -1,36 +1,36 @@
 {
   "base": "http://127.0.0.1:4173",
-  "at": "2026-12-18T04:08:34.832Z",
+  "at": "2026-12-18T13:03:34.196Z",
   "results": [
     {
       "id": "T13",
       "name": "관리자 로그인 (오류 비밀번호 거부, 정상 로그인)",
       "result": "PASS",
-      "evidence": "오류 메시지 표시 후 정상 로그인, 대시보드 진입"
+      "evidence": "오류 메시지 표시 후 정상 로그인, 행사 홈 진입 (메뉴: ▤행사/●진행 중/⚙설정)"
     },
     {
       "id": "T16a",
-      "name": "프로젝트 생성",
+      "name": "행사 생성 (간편: 이름 + 반 2개 × 팀 2개 자동) + 세부 정보 수정",
       "result": "PASS",
-      "evidence": "projectId=IH5i2KoqvSePArnZgOnS"
+      "evidence": "projectId=keknOtWToddN62lEkxwl (입력: 행사 이름 1개 + 숫자 2개)"
     },
     {
       "id": "T17",
-      "name": "반·팀 자동 생성 및 개별 추가/수정",
+      "name": "반·팀 자동 생성 및 개별 추가/수정 + 팀 주제",
       "result": "PASS",
-      "evidence": "반 2개 자동 생성, 반별 팀 2개 자동 생성, 개별 추가 및 이름 수정: 1조, 2조, 3조-수정, 1조, 2조"
+      "evidence": "반 2개·반별 팀 2개 자동 생성, 개별 추가·이름 수정, 주제 입력: 1조, 2조, 3조-수정, 1조, 2조"
     },
     {
       "id": "T05/FR05",
       "name": "투표 생성 (단일 선택, 본인 팀 제한, 팀에서 후보 불러오기)",
       "result": "PASS",
-      "evidence": "ballotId=dIrNc957x3SvdZeyiNKe, 후보 5명"
+      "evidence": "ballotId=bcVYblCAvaOzaYjV99Wy, 후보 5명"
     },
     {
       "id": "T02",
       "name": "복수 투표 생성 (순위 투표 5/3/1)",
       "result": "PASS",
-      "evidence": "ballotId=IvSSRBJFCWpMIBQv1Gkv"
+      "evidence": "ballotId=HEycsqZEn30trewQDOo2"
     },
     {
       "id": "FR10a",
@@ -39,10 +39,16 @@
       "evidence": "두 투표 시작, 시작 후 후보/방식 편집 비활성화 확인"
     },
     {
+      "id": "QUICK",
+      "name": "간편 투표 만들기: 같은 반끼리 · 2개 선택 · 본인 팀 제외 → 반별 투표 자동 생성",
+      "result": "PASS",
+      "evidence": "선택 개수 옵션 [1개] (본인 팀 제외로 후보 수에 맞게 제한), 반별 투표 2개 생성, 진행 중 화면에 진행 투표 2개"
+    },
+    {
       "id": "T06",
       "name": "본인 팀 후보 비활성화 (iPhone 13 에뮬레이션)",
       "result": "PASS",
-      "evidence": "본인 팀 후보 1개 disabled, \"본인 팀\" 배지 표시"
+      "evidence": "본인 팀 후보 1개 disabled, \"본인 팀\" 배지 표시, 팀 주제가 후보 아래 표시"
     },
     {
       "id": "T03/T09/FR14",
@@ -102,13 +108,13 @@
       "id": "T30",
       "name": "XLSX·결과 PNG 다운로드",
       "result": "PASS",
-      "evidence": "XLSX(10파트, 시트 5개) 및 PNG(166383B) 생성"
+      "evidence": "XLSX(10파트, 시트 5개) 및 PNG(175194B) 생성"
     },
     {
       "id": "T23",
       "name": "개별/공통 QR URL 및 PNG",
       "result": "PASS",
-      "evidence": "개별 /vote.html?b=dIrNc957x3SvdZeyiNKe, 공통 /vote.html?p=IH5i2KoqvSePArnZgOnS, QR PNG 37512B"
+      "evidence": "개별 /vote.html?b=bcVYblCAvaOzaYjV99Wy, 공통 /vote.html?p=keknOtWToddN62lEkxwl, QR PNG 37567B"
     },
     {
       "id": "FR12",
@@ -132,7 +138,7 @@
       "id": "T18",
       "name": "예약 시작·자동 종료 (UI, 실제 대기)",
       "result": "PASS",
-      "evidence": "예약(2026-12-18T04:07~2026-12-18T04:08): 시작 전 차단 → 시작 시각 이후 참여 가능 → 종료 시각 이후 제출 불가(버튼 비활성) 및 관리자 상태 자동 '종료'"
+      "evidence": "예약(2026-12-18T13:02~2026-12-18T13:03): 시작 전 차단 → 시작 시각 이후 참여 가능 → 종료 시각 이후 제출 불가(버튼 비활성) 및 관리자 상태 자동 '종료'"
     },
     {
       "id": "T26-A",

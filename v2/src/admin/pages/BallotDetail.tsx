@@ -13,7 +13,7 @@ import { requireReauth } from '../auth';
 import { useLogs } from '../data';
 import { fmtDateTime } from '../../lib/domain';
 
-export function BallotDetail({ id, tab = 'settings', projects }: { id: string; tab?: string; projects: Project[] }) {
+export function BallotDetail({ id, tab: tabIn, projects }: { id: string; tab?: string; projects: Project[] }) {
   const { data: b, loading } = useDoc<Ballot>(`ballots/${id}`);
   const p = b ? projects.find((x) => x.id === b.projectId) : undefined;
   const classes = useClasses(b?.projectId || null);
@@ -23,7 +23,15 @@ export function BallotDetail({ id, tab = 'settings', projects }: { id: string; t
   if (!b) return <div class="empty">투표를 찾을 수 없습니다.</div>;
   if (!p) return <div class="empty"><span class="spinner" /></div>;
   const st = ballotStatus(b);
-  const tabs = [['settings', '설정·후보'], ['operate', '운영·QR'], ['results', '결과·확정'], ['ceremony', '시상식'], ['history', '이력']];
+  const tabs = [['settings', '① 준비(설정·후보)'], ['operate', '② 진행·QR'], ['results', '③ 결과·확정'], ['ceremony', '④ 시상식']];
+  // 지금 할 단계 안내
+  const next = st === 'draft' ? 'operate' : ['open', 'paused', 'scheduled'].includes(st) ? 'operate' : st === 'closed' ? 'results' : 'ceremony';
+  const hint: Record<string, string> = {
+    operate: st === 'draft' ? '다음 할 일: ② 진행·QR에서 [▶ 지금 시작]을 누르고 QR을 띄우세요.' : '진행 중입니다. 끝나면 ② 진행·QR에서 [■ 종료]를 누르세요.',
+    results: '다음 할 일: ③ 결과·확정에서 결과를 확인하고 [결과 확정]을 누르세요.',
+    ceremony: '결과가 확정되었습니다. ④ 시상식에서 발표 화면을 여세요.',
+  };
+  const tab = tabIn || next;
 
   const dup = async () => {
     try { const nid = await duplicateBallot(b); toast('투표 설정이 복제되었습니다.', 'success'); navigate(`/ballots/${nid}/settings`); }
@@ -39,13 +47,15 @@ export function BallotDetail({ id, tab = 'settings', projects }: { id: string; t
 
   return (
     <div>
-      <div class="crumbs"><a href="#/projects">프로젝트</a> › <a href={`#/projects/${p.id}/ballots`}>{p.title}</a> › {b.title}</div>
+      <div class="crumbs"><a href="#/">행사</a> › <a href={`#/projects/${p.id}/ballots`}>{p.title}</a> › {b.title}</div>
       <div class="page-head">
         <div><h1>{b.title} <StatusBadge s={st} /></h1><div class="sub">{b.currentRoundNumber ? `${b.currentRoundNumber}회차` : '시작 전'} · 후보 {b.candidates.length}명</div></div>
         <div class="spacer" />
-        <div class="btn-row"><button class="btn" onClick={dup}>설정 복제</button><button class="btn danger" onClick={del}>삭제</button></div>
+        <div class="btn-row"><button class="btn" onClick={dup}>복사해서 새 투표</button><button class="btn danger" onClick={del}>삭제</button></div>
       </div>
-      <nav class="tabs">{tabs.map(([k, l]) => <a href={`#/ballots/${id}/${k}`} class={tab === k ? 'active' : ''}>{l}</a>)}</nav>
+      <nav class="tabs steps">{tabs.map(([k, l]) => <a href={`#/ballots/${id}/${k}`} class={`${tab === k ? 'active' : ''}${next === k && tab !== k ? ' next' : ''}`}>{l}</a>)}
+        <a href={`#/ballots/${id}/history`} class={`muted-tab${tab === 'history' ? ' active' : ''}`}>이력</a></nav>
+      {tab !== next && tab !== 'history' && <a class="notice info small next-hint" href={`#/ballots/${id}/${next}`}>{hint[next]} →</a>}
       {tab === 'settings' && <BallotSettings b={b} p={p} classes={classes.data} teams={teams.data} />}
       {tab === 'operate' && <Operate b={b} p={p} classes={classes.data} teams={teams.data} rounds={rounds.data} />}
       {tab === 'results' && <Results b={b} p={p} classes={classes.data} teams={teams.data} rounds={rounds.data} />}

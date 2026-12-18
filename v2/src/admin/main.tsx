@@ -8,10 +8,11 @@ import { Login } from './Login';
 import { getSettings, useProjects, useBallots } from './data';
 import { applyColorScheme, toast } from '../lib/ui';
 import { Dashboard } from './pages/Dashboard';
-import { ProjectsPage, ProjectDetail } from './pages/Projects';
+import { ProjectDetail } from './pages/Projects';
 import { BallotsPage } from './pages/Ballots';
 import { BallotDetail } from './pages/BallotDetail';
 import { PickBallot } from './pages/PickBallot';
+import { EventsHome, LivePage, QuickEventForm } from './pages/Quick';
 import { LogsPage } from './pages/Logs';
 import { SettingsPage } from './pages/Settings';
 import { useRoute, navigate } from './router';
@@ -37,12 +38,8 @@ function App() {
 }
 
 const MENU = [
-  { path: '/', label: '대시보드', icon: '◧' },
-  { path: '/projects', label: '프로젝트', icon: '▤' },
-  { path: '/ballots', label: '투표', icon: '☑' },
-  { path: '/results', label: '결과', icon: '▥' },
-  { path: '/ceremony', label: '시상식', icon: '★' },
-  { path: '/logs', label: '이력', icon: '↺' },
+  { path: '/', label: '행사', icon: '▤' },
+  { path: '/live', label: '진행 중', icon: '●' },
   { path: '/settings', label: '설정', icon: '⚙' },
 ];
 
@@ -51,6 +48,7 @@ function Shell({ user }: { user: User }) {
   const [scheme, setScheme] = useState<Scheme>(getScheme());
   const [navOpen, setNavOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [newEvent, setNewEvent] = useState(false);
   const projects = useProjects();
   const ballots = useBallots();
   useIdleLogout();
@@ -64,7 +62,7 @@ function Shell({ user }: { user: User }) {
     const q = search.trim().toLowerCase();
     if (!q) return [];
     const ps = projects.data.filter((p) => [p.title, p.courseName, p.eventName, p.cohort].join(' ').toLowerCase().includes(q)).slice(0, 5)
-      .map((p) => ({ label: p.title, sub: '프로젝트', href: `/projects/${p.id}` }));
+      .map((p) => ({ label: p.title, sub: '행사', href: `/projects/${p.id}` }));
     const bs = ballots.data.filter((b) => b.title.toLowerCase().includes(q)).slice(0, 6)
       .map((b) => ({ label: b.title, sub: '투표 · ' + (projects.data.find((p) => p.id === b.projectId)?.title || ''), href: `/ballots/${b.id}` }));
     return [...ps, ...bs];
@@ -72,18 +70,20 @@ function Shell({ user }: { user: User }) {
 
   const seg = route.segments;
   let page;
-  if (route.path === '/') page = <Dashboard projects={projects.data} ballots={ballots.data} />;
+  if (route.path === '/') page = <EventsHome projects={projects.data} ballots={ballots.data} loading={projects.loading} />;
+  else if (seg[0] === 'live') page = <LivePage projects={projects.data} ballots={ballots.data} />;
+  else if (seg[0] === 'dashboard') page = <Dashboard projects={projects.data} ballots={ballots.data} />;
   else if (seg[0] === 'projects' && seg[1]) page = <ProjectDetail id={seg[1]} tab={seg[2]} projects={projects.data} ballots={ballots.data} />;
-  else if (seg[0] === 'projects') page = <ProjectsPage projects={projects.data} ballots={ballots.data} loading={projects.loading} />;
+  else if (seg[0] === 'projects') page = <EventsHome projects={projects.data} ballots={ballots.data} loading={projects.loading} />;
   else if (seg[0] === 'ballots' && seg[1]) page = <BallotDetail id={seg[1]} tab={seg[2]} projects={projects.data} />;
   else if (seg[0] === 'ballots') page = <BallotsPage projects={projects.data} ballots={ballots.data} />;
   else if (seg[0] === 'results') page = <PickBallot title="결과" tab="results" projects={projects.data} ballots={ballots.data} />;
   else if (seg[0] === 'ceremony') page = <PickBallot title="시상식" tab="ceremony" projects={projects.data} ballots={ballots.data} />;
   else if (seg[0] === 'logs') page = <LogsPage projects={projects.data} />;
-  else if (seg[0] === 'settings') page = <SettingsPage user={user} />;
+  else if (seg[0] === 'settings') page = <div class="stack"><SettingsPage user={user} /><LogsPage projects={projects.data} /></div>;
   else page = <div class="empty">페이지를 찾을 수 없습니다.</div>;
 
-  const active = (p: string) => (p === '/' ? route.path === '/' : route.path.startsWith(p));
+  const active = (p: string) => (p === '/' ? (route.path === '/' || ['projects', 'ballots'].includes(seg[0])) : route.path.startsWith(p));
   return (
     <div class={`shell${navOpen ? ' nav-open' : ''}`}>
       <a class="skip" href="#main">본문 바로가기</a>
@@ -103,7 +103,7 @@ function Shell({ user }: { user: User }) {
         <header class="topbar">
           <button class="btn ghost sm menu-btn" aria-label="메뉴 열기" onClick={() => setNavOpen(!navOpen)}>☰</button>
           <div class="search">
-            <input class="input" type="search" placeholder="프로젝트·투표 검색" aria-label="검색" value={search}
+            <input class="input" type="search" placeholder="행사·투표 검색" aria-label="검색" value={search}
               onInput={(e) => setSearch((e.target as HTMLInputElement).value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) { navigate(results[0].href); setSearch(''); } }} />
             {results.length > 0 && (
@@ -113,12 +113,13 @@ function Shell({ user }: { user: User }) {
             )}
           </div>
           <div class="spacer" />
-          <button class="btn sm" onClick={() => navigate('/projects?new=1')}>＋ 프로젝트</button>
+          <button class="btn sm" onClick={() => setNewEvent(true)}>＋ 새 행사</button>
           <button class="btn ghost sm" aria-label="라이트/다크 모드 전환" title="라이트/다크 모드" onClick={toggleScheme}>{scheme === 'dark' || document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'}</button>
           <span class="muted small user-email">{user.email}</span>
           <button class="btn sm" onClick={() => logout()}>로그아웃</button>
         </header>
         <main id="main" tabIndex={-1}>{page}</main>
+        {newEvent && <QuickEventForm onClose={() => setNewEvent(false)} />}
       </div>
     </div>
   );

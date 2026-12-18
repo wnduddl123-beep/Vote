@@ -14,7 +14,7 @@ export function LogsPage({ projects }: { projects: Project[] }) {
   const exportX = () => downloadBlob(buildXlsx([{ name: '작업 이력', widths: [18, 22, 24, 60, 24], rows: [['일시', '작업', '프로젝트', '내용', '관리자'], ...list.map((l) => [fmtDateTime(l.timestamp?.toMillis?.()), l.action, pname(l.projectId), l.changeSummary, l.administratorEmail])] }]), `작업이력_${new Date().toISOString().slice(0, 10)}.xlsx`);
   return (
     <div>
-      <div class="page-head"><div><h1>이력</h1><div class="sub">모든 관리자 작업 기록 (수정·삭제 불가)</div></div><div class="spacer" /><button class="btn" onClick={exportX}>⬇ XLSX</button></div>
+      <div class="page-head"><div><h2>작업 이력</h2><div class="sub">모든 관리자 작업 기록 (수정·삭제 불가)</div></div><div class="spacer" /><button class="btn" onClick={exportX}>⬇ XLSX</button></div>
       <div class="filters">
         <input class="input" type="search" placeholder="작업·내용 검색" aria-label="이력 검색" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
         <select class="select" aria-label="프로젝트" value={pid} onChange={(e) => setPid((e.target as HTMLSelectElement).value)}>

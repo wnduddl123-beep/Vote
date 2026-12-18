@@ -1,7 +1,7 @@
 {
   "name": "vote-system-v2",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "emulators": "firebase emulators:start --project demo-vote-v2",
     "test:unit": "vitest run tests/unit",
     "test:rules": "firebase emulators:exec --only firestore --project demo-vote-v2 \"vitest run tests/rules\"",
-    "test": "npm run test:unit && npm run test:rules"
+    "test": "npm run test:unit && npm run test:rules",
+    "build:live": "tsc --noEmit && vite build --mode live"
   },
   "dependencies": {
     "fflate": "^0.8.4",
